@@ -103,6 +103,7 @@ namespace DataCenterRescue
         private bool lastCanvasXRMode;
         private LineRenderer xrPointer;
         private AudioSource feedbackSource;
+        private AudioSource musicSource;
         private AudioClip successTone;
         private AudioClip errorTone;
         private AudioClip clickTone;
@@ -166,6 +167,13 @@ namespace DataCenterRescue
             if (initialized || sceneCamera == null) return;
 
             playerCamera = sceneCamera;
+            GameObject musicObject = GameObject.Find("DCR_AmbientMusic");
+            musicSource = musicObject != null ? musicObject.GetComponent<AudioSource>() : null;
+            if (musicSource == null || musicSource.clip == null)
+            {
+                Debug.LogError("Data Center Rescue: falta el AudioSource o el clip de DCR_AmbientMusic.");
+                musicSource = null;
+            }
             SetupPlayerRig();
             CreateOverlayCanvas();
             BuildMissionDefinitions();
@@ -1387,19 +1395,21 @@ namespace DataCenterRescue
         private void ShowOptions()
         {
             optionsReturnMode = mode;
-            string body = "Selecciona una opción para cambiarla. El valor actual aparece en el propio botón y se guarda automáticamente.\n\n" +
+            string body = "Selecciona una opción para cambiarla. Los ajustes generales se guardan automáticamente; el silencio de música dura hasta salir del juego.\n\n" +
                           "Ratón: sensibilidad de cámara · Audio: volumen general · VR: giro por pasos.\n" +
                           "La velocidad modifica el desplazamiento en PC y VR.";
-            BuildPanel(ScreenMode.Options, "CONFIGURACIÓN", body,
-                new[]
-                {
-                    "SENSIBILIDAD RATÓN · " + lookSensitivity.ToString("0.000"),
-                    "VOLUMEN GENERAL · " + Mathf.RoundToInt(masterVolume * 100f) + "%",
-                    "INVERTIR VERTICAL · " + (invertY ? "ACTIVADO" : "DESACTIVADO"),
-                    "GIRO VR · " + snapTurnDegrees.ToString("0") + "°",
-                    "VELOCIDAD · " + walkSpeed.ToString("0.0") + " m/s",
-                    "VOLVER"
-                });
+            List<string> options = new List<string>
+            {
+                "SENSIBILIDAD RATÓN · " + lookSensitivity.ToString("0.000"),
+                "VOLUMEN GENERAL · " + Mathf.RoundToInt(masterVolume * 100f) + "%",
+                "INVERTIR VERTICAL · " + (invertY ? "ACTIVADO" : "DESACTIVADO"),
+                "GIRO VR · " + snapTurnDegrees.ToString("0") + "°",
+                "VELOCIDAD · " + walkSpeed.ToString("0.0") + " m/s"
+            };
+            if (musicSource != null)
+                options.Add(musicSource.mute ? "Activar música" : "Silenciar música");
+            options.Add("VOLVER");
+            BuildPanel(ScreenMode.Options, "CONFIGURACIÓN", body, options.ToArray());
         }
 
         private void RestoreOptionsReturnPage()
@@ -1960,7 +1970,9 @@ namespace DataCenterRescue
                     else if (index == 2) invertY = !invertY;
                     else if (index == 3) snapTurnDegrees = snapTurnDegrees >= 60f ? 30f : snapTurnDegrees + 15f;
                     else if (index == 4) walkSpeed = walkSpeed >= 4.1f ? 2.6f : walkSpeed + 0.5f;
-                    else if (index == 5) { SaveSettings(); RestoreOptionsReturnPage(); return; }
+                    else if (index == 5 && musicSource != null)
+                        musicSource.mute = !musicSource.mute;
+                    else if (index == (musicSource != null ? 6 : 5)) { SaveSettings(); RestoreOptionsReturnPage(); return; }
                     SaveSettings();
                     ShowOptionsKeepingReturnPage();
                     break;

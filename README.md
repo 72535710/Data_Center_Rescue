@@ -14,6 +14,7 @@ Simulador didáctico de mantenimiento de un centro de datos, desarrollado con Un
 - Estaciones de servicio señalizadas dentro de la sala 3D, paneles de procedimiento y HUD frontal.
 - Temporizador, errores, puntuación, calificación final, récord y turnos completados guardados localmente.
 - Señales sonoras breves para selección, acierto y error; el volumen general las controla desde configuración.
+- Música ambiental en bucle: en Configuración puedes silenciarla o activarla sin interrumpir su reproducción ni silenciar los efectos. El silencio se mantiene durante la sesión; el volumen general controla ambos.
 - Pausa, reinicio, bitácora de turno, historial de versiones, controles y configuración persistente de sensibilidad, volumen, velocidad, inversión vertical y giro por pasos en VR.
 - UI completamente frontal en v1.6.0: en PC todos los menús, botones, HUD, avisos y objetivo se dibujan con UGUI (`UnityEngine.UI.Text`/`Image`) en un Canvas `Screen Space - Overlay`, por encima de la escena. En VR/OpenXR se utiliza un Canvas `Screen Space - Camera` asociado a una cámara URP `Overlay` apilada después de la cámara principal; esta cámara solo dibuja la capa `UI` y limpia la profundidad, evitando que los assets 3D tapen la interfaz. Ningún menú o botón se coloca físicamente entre los racks. El objetivo es una banda fija del HUD, no una etiqueta proyectada encima de un servidor.
 - Los botones de Configuración muestran los valores actuales; los prompts indican qué acción hacer y qué herramienta falta, tanto en PC como en VR.
