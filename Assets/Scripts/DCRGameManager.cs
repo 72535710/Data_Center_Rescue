@@ -1369,6 +1369,11 @@ namespace DataCenterRescue
             return value.Substring(0, Mathf.Max(1, maxLength - 3)) + "...";
         }
 
+        private void AddLogEntry(string mensaje)
+        {
+            sessionLog.Add("[" + FormatTime(elapsedSeconds) + "] " + mensaje);
+        }
+
         private void ShowVersionHistory()
         {
             logReturnMode = mode;
@@ -1617,7 +1622,7 @@ namespace DataCenterRescue
             activeSideTaskIndex = -1;
             for (int i = 0; i < sideTaskProgress.Length; i++) sideTaskProgress[i] = 0;
             sessionLog.Clear();
-            sessionLog.Add("TURNO INICIADO: ticket DB-03 abierto y kit preparado.");
+            AddLogEntry("TURNO INICIADO: ticket DB-03 abierto y kit preparado.");
             feedback = "Turno iniciado. Dirígete a la estación marcada.";
             feedbackUntil = Time.time + 4f;
             activeProcedureStation = null;
@@ -1727,7 +1732,7 @@ namespace DataCenterRescue
             if (choice == sideTaskCorrectChoiceIndex)
             {
                 PlayFeedback(successTone);
-                sessionLog.Add("PREVENTIVO VALIDADO: " + task.Title + " · " + step.Heading);
+                AddLogEntry("PREVENTIVO VALIDADO: " + task.Title + " · " + step.Heading);
                 sideTaskProgress[activeSideTaskIndex]++;
                 DCRMaintenanceAction progressAction = maintenanceActions[activeSideTaskIndex];
                 if (progressAction != null)
@@ -1739,7 +1744,7 @@ namespace DataCenterRescue
                     if (action != null) action.SetCompleted(true);
                     bonusTasksCompleted++;
                     score = Mathf.Min(1600, score + 120);
-                    sessionLog.Add("AUDITORÍA COMPLETA: " + task.Title + " (+120 puntos)");
+                    AddLogEntry("AUDITORÍA COMPLETA: " + task.Title + " (+120 puntos)");
                     feedback = "AUDITORÍA COMPLETA: " + task.Title + " (+120)";
                     feedbackUntil = Time.time + 3.5f;
                     activeSideTaskIndex = -1;
@@ -1761,7 +1766,7 @@ namespace DataCenterRescue
             {
                 mistakes++;
                 score = Mathf.Max(0, score - 20);
-                sessionLog.Add("PREVENTIVO INCORRECTO: " + task.Title + " · " + step.Heading + " (reintento)");
+                AddLogEntry("PREVENTIVO INCORRECTO: " + task.Title + " · " + step.Heading + " (reintento)");
                 PlayFeedback(errorTone);
                 BuildSideTaskPanel("LECTURA NO VÁLIDA. Revisa la condición y repite esta fase.");
             }
@@ -1817,7 +1822,7 @@ namespace DataCenterRescue
                 PlayFeedback(successTone);
                 feedback = "PASO VALIDADO: " + missions[currentMission].Steps[currentStep].Heading;
                 feedbackUntil = Time.time + 3.5f;
-                sessionLog.Add("PROCEDIMIENTO VALIDADO: " + missions[currentMission].Steps[currentStep].Heading);
+                AddLogEntry("PROCEDIMIENTO VALIDADO: " + missions[currentMission].Steps[currentStep].Heading);
                 currentStep++;
 
                 if (currentStep >= missions[currentMission].Steps.Length)
@@ -1830,7 +1835,7 @@ namespace DataCenterRescue
                     if (currentMission >= missions.Length)
                     {
                         mainServiceComplete = true;
-                        sessionLog.Add("SERVICIO PRINCIPAL RESTAURADO: DB-03 responde y queda habilitado el cierre de turno.");
+                        AddLogEntry("SERVICIO PRINCIPAL RESTAURADO: DB-03 responde y queda habilitado el cierre de turno.");
                         if (bonusTasksCompleted >= sideTasks.Length)
                         {
                             ShowResults();
@@ -1848,7 +1853,7 @@ namespace DataCenterRescue
                 PlayFeedback(errorTone);
                 mistakes++;
                 score = Mathf.Max(0, score - 65);
-                sessionLog.Add("ORDEN NO VÁLIDA: " + missions[currentMission].Steps[currentStep].Heading + " (reintento)");
+                AddLogEntry("ORDEN NO VÁLIDA: " + missions[currentMission].Steps[currentStep].Heading + " (reintento)");
                 BuildProcedurePanel("ORDEN INCORRECTO. Revisa el procedimiento y evita intervenir el equipo sin aislarlo.");
             }
         }
@@ -1908,7 +1913,7 @@ namespace DataCenterRescue
             int best = PlayerPrefs.GetInt("DCR_BestScore", 0);
             if (finalScore > best) PlayerPrefs.SetInt("DCR_BestScore", finalScore);
             PlayerPrefs.SetInt("DCR_CompletedShifts", PlayerPrefs.GetInt("DCR_CompletedShifts", 0) + 1);
-            sessionLog.Add("TURNO CERRADO: " + finalScore + "/1600, " + bonusTasksCompleted + "/5 auditorías preventivas, " + FormatTime(elapsedSeconds) + ".");
+            AddLogEntry("TURNO CERRADO: " + finalScore + "/1600, " + bonusTasksCompleted + "/5 auditorías preventivas, " + FormatTime(elapsedSeconds) + ".");
             PlayerPrefs.SetString("DCR_LastOperationsLog", string.Join("\n", sessionLog));
             PlayerPrefs.Save();
 
