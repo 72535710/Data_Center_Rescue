@@ -1342,31 +1342,23 @@ namespace DataCenterRescue
         {
             logReturnMode = mode;
             string body;
-            if (sessionLog.Count == 0)
+            if (mode != ScreenMode.Pause)
             {
                 string stored = PlayerPrefs.GetString("DCR_LastOperationsLog", "Todavía no se ha completado ningún turno.");
                 string[] savedLines = stored.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                body = "NO HAY UN TURNO ACTIVO.\n\nÚLTIMOS REGISTROS GUARDADOS:\n";
-                int firstSaved = Mathf.Max(0, savedLines.Length - 4);
-                for (int i = firstSaved; i < savedLines.Length; i++)
-                    body += "• " + ShortenLogEntry(savedLines[i], 74) + "\n";
+                body = "NO HAY UN TURNO ACTIVO.\n\nREGISTROS DEL ÚLTIMO TURNO GUARDADO:\n";
+                for (int i = 0; i < savedLines.Length; i++)
+                    body += "• " + savedLines[i] + "\n";
             }
             else
             {
                 body = "TURNO ACTUAL: " + FormatTime(elapsedSeconds) + "  ·  " + bonusTasksCompleted + "/5 AUDITORÍAS\n" +
-                       "FASES PREVENTIVAS: " + GetCompletedSideTaskSteps() + "/15\n\nÚLTIMOS REGISTROS:\n";
-                int firstVisible = Mathf.Max(0, sessionLog.Count - 4);
-                for (int i = firstVisible; i < sessionLog.Count; i++)
-                    body += "• " + ShortenLogEntry(sessionLog[i], 74) + "\n";
+                       "FASES PREVENTIVAS: " + GetCompletedSideTaskSteps() + "/15\n\nREGISTROS:\n";
+                for (int i = 0; i < sessionLog.Count; i++)
+                    body += "• " + sessionLog[i] + "\n";
             }
             BuildPanel(ScreenMode.OperationsLog, "BITÁCORA OPERATIVA", body,
                 new[] { "VOLVER A LA PANTALLA ANTERIOR" });
-        }
-
-        private static string ShortenLogEntry(string value, int maxLength)
-        {
-            if (string.IsNullOrEmpty(value) || value.Length <= maxLength) return value ?? string.Empty;
-            return value.Substring(0, Mathf.Max(1, maxLength - 3)) + "...";
         }
 
         private void AddLogEntry(string mensaje)

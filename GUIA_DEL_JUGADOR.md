@@ -73,6 +73,8 @@ En VR, pulsa el botón secundario del mando izquierdo para recorrer las cinco he
 
 Cuando completes la quinta incidencia, DB-03 queda restaurado. Puedes pulsar `Esc` y elegir `CERRAR TURNO · VER RESULTADOS`, o elegir `CONTINUAR JUGANDO` para completar auditorías pendientes. Al cerrar se muestran calificación, puntuación, tiempo, errores y auditorías completadas; el mejor resultado y la bitácora se guardan localmente, y cada registro nuevo indica el tiempo transcurrido del turno en formato `MM:SS`.
 
+La bitácora muestra todos los registros del turno actual desde Pausa o los del último turno guardado desde el menú principal. Desplázate para leerlos completos.
+
 ## Interfaz
 
 Toda la interfaz se dibuja en un plano frontal de pantalla, no dentro de la geometría del centro de datos. En PC se usa `Screen Space - Overlay`, que dibuja los elementos después de la escena. En VR se usa `Screen Space - Camera` con una cámara URP Overlay apilada después de la cámara de sala; la cámara de UI renderiza únicamente la capa `UI` y limpia la profundidad de la escena antes de dibujar. Por eso racks, servidores, paneles y otros modelos no deben cubrir botones, menús, HUD o avisos. Esta estrategia requiere un Universal Renderer, que es el renderer asignado a los perfiles PC y Mobile del proyecto.
