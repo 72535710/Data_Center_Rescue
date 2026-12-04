@@ -18,7 +18,7 @@ namespace DataCenterRescue
     /// </summary>
     public sealed class DCRGameManager : MonoBehaviour
     {
-        private enum ScreenMode { MainMenu, Tutorial, PlayerGuide, Options, Controls, Gameplay, Procedure, SideTask, OperationsLog, VersionHistory, Pause, Results }
+        private enum ScreenMode { MainMenu, Tutorial, PlayerGuide, Options, Controls, Gameplay, Procedure, SideTask, OperationsLog, VersionHistory, Pause, ConfirmRestart, ConfirmExit, Results }
 
         private sealed class ProcedureStep
         {
@@ -1234,6 +1234,10 @@ namespace DataCenterRescue
                 case ScreenMode.Pause:
                     ResumeMission();
                     break;
+                case ScreenMode.ConfirmRestart:
+                case ScreenMode.ConfirmExit:
+                    ShowPauseMenu();
+                    break;
                 case ScreenMode.Results:
                     ShowMainMenu();
                     break;
@@ -1426,6 +1430,14 @@ namespace DataCenterRescue
             string thirdOption = mainServiceComplete ? "CERRAR TURNO · VER RESULTADOS" : "REINICIAR TURNO · PERDER AVANCE";
             BuildPanel(ScreenMode.Pause, title, description,
                 new[] { "CONTINUAR JUGANDO", "GUÍA DEL JUGADOR", "CAMBIAR CONFIGURACIÓN", thirdOption, "VER BITÁCORA", "SALIR AL MENÚ PRINCIPAL" });
+        }
+
+        private void ShowDiscardConfirmation(bool restart)
+        {
+            BuildPanel(restart ? ScreenMode.ConfirmRestart : ScreenMode.ConfirmExit,
+                restart ? "REINICIAR TURNO" : "SALIR AL MENÚ PRINCIPAL",
+                "Se perderá el avance del turno actual y no se guardarán sus resultados. ¿Deseas continuar?",
+                new[] { "CANCELAR · VOLVER A PAUSA", restart ? "CONFIRMAR REINICIO" : "CONFIRMAR SALIDA" });
         }
 
 
@@ -1989,10 +2001,20 @@ namespace DataCenterRescue
                     else if (index == 3)
                     {
                         if (mainServiceComplete) ShowResults();
-                        else StartMission();
+                        else ShowDiscardConfirmation(true);
                     }
                     else if (index == 4) ShowOperationsLog();
-                    else if (index == 5) ShowMainMenu();
+                    else if (index == 5) ShowDiscardConfirmation(false);
+                    break;
+
+                case ScreenMode.ConfirmRestart:
+                    if (index == 0) ShowPauseMenu();
+                    else if (index == 1) StartMission();
+                    break;
+
+                case ScreenMode.ConfirmExit:
+                    if (index == 0) ShowPauseMenu();
+                    else if (index == 1) ShowMainMenu();
                     break;
 
                 case ScreenMode.Results:
