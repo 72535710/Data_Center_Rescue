@@ -135,7 +135,8 @@ namespace DataCenterRescue
         private int currentMission;
         private int currentStep;
         private int mistakes;
-        private int score = 1000;
+        private const int InitialScore = 1000;
+        private int score = InitialScore;
         private float elapsedSeconds;
         private float lookSensitivity;
         private float masterVolume;
@@ -1619,7 +1620,7 @@ namespace DataCenterRescue
             currentStep = 0;
             mainServiceComplete = false;
             mistakes = 0;
-            score = 1000;
+            score = InitialScore;
             elapsedSeconds = 0f;
             bonusTasksCompleted = 0;
             selectedToolIndex = 0;
@@ -1912,7 +1913,8 @@ namespace DataCenterRescue
 
         private void ShowResults()
         {
-            int finalScore = Mathf.Max(0, score - Mathf.FloorToInt(elapsedSeconds * 0.75f));
+            int timePenalty = Mathf.FloorToInt(elapsedSeconds * 0.75f);
+            int finalScore = Mathf.Max(0, score - timePenalty);
             string grade = finalScore >= 1280 ? "A" : (finalScore >= 960 ? "B" : "C");
             int best = PlayerPrefs.GetInt("DCR_BestScore", 0);
             if (finalScore > best) PlayerPrefs.SetInt("DCR_BestScore", finalScore);
@@ -1924,7 +1926,10 @@ namespace DataCenterRescue
             string time = FormatTime(elapsedSeconds);
             BuildPanel(ScreenMode.Results, "TURNO COMPLETADO",
                 "SERVICIO DB-03: OPERATIVO\n\nCalificación: " + grade +
-                "\nPuntuación: " + finalScore + "/1600" +
+                "\nPuntuación inicial: " + InitialScore +
+                "\nTras errores y auditorías: " + score +
+                "\nPenalización por tiempo: -" + timePenalty +
+                "\nPuntuación final: " + finalScore + "/1600 (mínimo 0)" +
                 "\nTiempo: " + time +
                 "\nErrores de procedimiento: " + mistakes +
                 "\nTareas preventivas: " + bonusTasksCompleted + "/" + sideTasks.Length +
