@@ -18,7 +18,7 @@ namespace DataCenterRescue
     /// </summary>
     public sealed class DCRGameManager : MonoBehaviour
     {
-        private enum ScreenMode { MainMenu, Tutorial, PlayerGuide, Options, Controls, Gameplay, Procedure, SideTask, OperationsLog, VersionHistory, Pause, Results }
+        private enum ScreenMode { MainMenu, Tutorial, PlayerGuide, Options, Controls, Gameplay, Procedure, SideTask, OperationsLog, VersionHistory, Pause, ConfirmRestart, ConfirmExit, Results }
 
         private sealed class ProcedureStep
         {
@@ -135,7 +135,8 @@ namespace DataCenterRescue
         private int currentMission;
         private int currentStep;
         private int mistakes;
-        private int score = 1000;
+        private const int InitialScore = 1000;
+        private int score = InitialScore;
         private float elapsedSeconds;
         private float lookSensitivity;
         private float masterVolume;
@@ -1234,6 +1235,10 @@ namespace DataCenterRescue
                 case ScreenMode.Pause:
                     ResumeMission();
                     break;
+                case ScreenMode.ConfirmRestart:
+                case ScreenMode.ConfirmExit:
+                    ShowPauseMenu();
+                    break;
                 case ScreenMode.Results:
                     ShowMainMenu();
                     break;
@@ -1342,31 +1347,23 @@ namespace DataCenterRescue
         {
             logReturnMode = mode;
             string body;
-            if (sessionLog.Count == 0)
+            if (mode != ScreenMode.Pause)
             {
                 string stored = PlayerPrefs.GetString("DCR_LastOperationsLog", "Todavía no se ha completado ningún turno.");
                 string[] savedLines = stored.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                body = "NO HAY UN TURNO ACTIVO.\n\nÚLTIMOS REGISTROS GUARDADOS:\n";
-                int firstSaved = Mathf.Max(0, savedLines.Length - 4);
-                for (int i = firstSaved; i < savedLines.Length; i++)
-                    body += "• " + ShortenLogEntry(savedLines[i], 74) + "\n";
+                body = "NO HAY UN TURNO ACTIVO.\n\nREGISTROS DEL ÚLTIMO TURNO GUARDADO:\n";
+                for (int i = 0; i < savedLines.Length; i++)
+                    body += "• " + savedLines[i] + "\n";
             }
             else
             {
                 body = "TURNO ACTUAL: " + FormatTime(elapsedSeconds) + "  ·  " + bonusTasksCompleted + "/5 AUDITORÍAS\n" +
-                       "FASES PREVENTIVAS: " + GetCompletedSideTaskSteps() + "/15\n\nÚLTIMOS REGISTROS:\n";
-                int firstVisible = Mathf.Max(0, sessionLog.Count - 4);
-                for (int i = firstVisible; i < sessionLog.Count; i++)
-                    body += "• " + ShortenLogEntry(sessionLog[i], 74) + "\n";
+                       "FASES PREVENTIVAS: " + GetCompletedSideTaskSteps() + "/15\n\nREGISTROS:\n";
+                for (int i = 0; i < sessionLog.Count; i++)
+                    body += "• " + sessionLog[i] + "\n";
             }
             BuildPanel(ScreenMode.OperationsLog, "BITÁCORA OPERATIVA", body,
                 new[] { "VOLVER A LA PANTALLA ANTERIOR" });
-        }
-
-        private static string ShortenLogEntry(string value, int maxLength)
-        {
-            if (string.IsNullOrEmpty(value) || value.Length <= maxLength) return value ?? string.Empty;
-            return value.Substring(0, Mathf.Max(1, maxLength - 3)) + "...";
         }
 
         private void AddLogEntry(string mensaje)
@@ -1434,6 +1431,14 @@ namespace DataCenterRescue
             string thirdOption = mainServiceComplete ? "CERRAR TURNO · VER RESULTADOS" : "REINICIAR TURNO · PERDER AVANCE";
             BuildPanel(ScreenMode.Pause, title, description,
                 new[] { "CONTINUAR JUGANDO", "GUÍA DEL JUGADOR", "CAMBIAR CONFIGURACIÓN", thirdOption, "VER BITÁCORA", "SALIR AL MENÚ PRINCIPAL" });
+        }
+
+        private void ShowDiscardConfirmation(bool restart)
+        {
+            BuildPanel(restart ? ScreenMode.ConfirmRestart : ScreenMode.ConfirmExit,
+                restart ? "REINICIAR TURNO" : "SALIR AL MENÚ PRINCIPAL",
+                "Se perderá el avance del turno actual y no se guardarán sus resultados. ¿Deseas continuar?",
+                new[] { "CANCELAR · VOLVER A PAUSA", restart ? "CONFIRMAR REINICIO" : "CONFIRMAR SALIDA" });
         }
 
 
@@ -1615,7 +1620,7 @@ namespace DataCenterRescue
             currentStep = 0;
             mainServiceComplete = false;
             mistakes = 0;
-            score = 1000;
+            score = InitialScore;
             elapsedSeconds = 0f;
             bonusTasksCompleted = 0;
             selectedToolIndex = 0;
@@ -1908,7 +1913,8 @@ namespace DataCenterRescue
 
         private void ShowResults()
         {
-            int finalScore = Mathf.Max(0, score - Mathf.FloorToInt(elapsedSeconds * 0.75f));
+            int timePenalty = Mathf.FloorToInt(elapsedSeconds * 0.75f);
+            int finalScore = Mathf.Max(0, score - timePenalty);
             string grade = finalScore >= 1280 ? "A" : (finalScore >= 960 ? "B" : "C");
             int best = PlayerPrefs.GetInt("DCR_BestScore", 0);
             if (finalScore > best) PlayerPrefs.SetInt("DCR_BestScore", finalScore);
@@ -1920,7 +1926,10 @@ namespace DataCenterRescue
             string time = FormatTime(elapsedSeconds);
             BuildPanel(ScreenMode.Results, "TURNO COMPLETADO",
                 "SERVICIO DB-03: OPERATIVO\n\nCalificación: " + grade +
-                "\nPuntuación: " + finalScore + "/1600" +
+                "\nPuntuación inicial: " + InitialScore +
+                "\nTras errores y auditorías: " + score +
+                "\nPenalización por tiempo: -" + timePenalty +
+                "\nPuntuación final: " + finalScore + "/1600 (mínimo 0)" +
                 "\nTiempo: " + time +
                 "\nErrores de procedimiento: " + mistakes +
                 "\nTareas preventivas: " + bonusTasksCompleted + "/" + sideTasks.Length +
@@ -1997,10 +2006,20 @@ namespace DataCenterRescue
                     else if (index == 3)
                     {
                         if (mainServiceComplete) ShowResults();
-                        else StartMission();
+                        else ShowDiscardConfirmation(true);
                     }
                     else if (index == 4) ShowOperationsLog();
-                    else if (index == 5) ShowMainMenu();
+                    else if (index == 5) ShowDiscardConfirmation(false);
+                    break;
+
+                case ScreenMode.ConfirmRestart:
+                    if (index == 0) ShowPauseMenu();
+                    else if (index == 1) StartMission();
+                    break;
+
+                case ScreenMode.ConfirmExit:
+                    if (index == 0) ShowPauseMenu();
+                    else if (index == 1) ShowMainMenu();
                     break;
 
                 case ScreenMode.Results:

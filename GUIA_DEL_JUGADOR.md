@@ -71,7 +71,11 @@ En VR, pulsa el botón secundario del mando izquierdo para recorrer las cinco he
 
 ## Cerrar el turno
 
-Cuando completes la quinta incidencia, DB-03 queda restaurado. Puedes pulsar `Esc` y elegir `CERRAR TURNO · VER RESULTADOS`, o elegir `CONTINUAR JUGANDO` para completar auditorías pendientes. Al cerrar se muestran calificación, puntuación, tiempo, errores y auditorías completadas; el mejor resultado y la bitácora se guardan localmente, y cada registro nuevo indica el tiempo transcurrido del turno en formato `MM:SS`.
+Cuando completes la quinta incidencia, DB-03 queda restaurado. Puedes pulsar `Esc` y elegir `CERRAR TURNO · VER RESULTADOS`, o elegir `CONTINUAR JUGANDO` para completar auditorías pendientes. Al cerrar se muestran calificación, tiempo, errores y auditorías completadas. El desglose indica la puntuación inicial, el subtotal tras errores y auditorías, la penalización por tiempo y la puntuación final, que no baja de cero. El mejor resultado y la bitácora se guardan localmente, y cada registro nuevo indica el tiempo transcurrido del turno en formato `MM:SS`.
+
+La bitácora muestra todos los registros del turno actual desde Pausa o los del último turno guardado desde el menú principal. Desplázate para leerlos completos.
+
+Si eliges reiniciar el turno o salir al menú principal desde Pausa, debes confirmar la pérdida del avance. Puedes cancelar para volver a Pausa y conservar el turno.
 
 ## Interfaz
 
